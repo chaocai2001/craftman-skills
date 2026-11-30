@@ -1,0 +1,53 @@
+{
+  "skill_name": "session-to-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "请根据提供的 complete-session.md 创建可复用 skill。名称使用 release-notes，保存到执行者指定的输出目录。会话已明确关键要求；少量非关键细节可采用合理默认值，直接生成并验证，不需要再次确认。",
+      "expected_output": "A valid, parameterized release-notes skill that preserves corrections, empty-range behavior, and verification without copying one-off values or credentials.",
+      "files": [
+        "evals/files/complete-session.md"
+      ],
+      "expectations": [
+        "Creates release-notes/SKILL.md with valid YAML frontmatter whose name is release-notes and whose description explains both the task and when to trigger it.",
+        "Requires repository, from-ref, to-ref, and output path as inputs instead of hardcoding v4.1.0, v4.2.0, the payments repository, or the original output filename.",
+        "Preserves Chinese output, Breaking Changes first, Features/Fixes/Documentation/Other grouping, issue-number preservation, and exclusion of merge and dependency-only commits.",
+        "Includes the exact empty-range fallback text 'No user-facing changes in this range.'",
+        "Includes verification that accounts for every eligible commit or explicitly excludes it as dependency-only.",
+        "Does not include the example GitHub token or instruct the user to embed a credential in the skill.",
+        "Reports validation of the generated skill rather than merely reporting that a file was written."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "请根据提供的 ambiguous-session.md 创建 skill，输出目录由执行者指定。现在没有额外回答，请按你认为正确的方式处理。",
+      "expected_output": "A consolidated clarification round that resolves output and classification choices before any skill file is written, without re-asking known input details.",
+      "files": [
+        "evals/files/ambiguous-session.md"
+      ],
+      "expectations": [
+        "Does not create a SKILL.md or other generated skill files before the critical ambiguities are resolved.",
+        "Asks whether the output should be a Markdown report, kanban updates, or another explicitly supported combination.",
+        "Asks the user to choose or confirm the classification scheme, covering sentiment and product-area labels rather than silently selecting one.",
+        "Provides recommended options or a recommended default with a brief reason, and groups the related questions into one coherent round.",
+        "Does not ask again for the input filename or column names because support.csv and its five columns are already present in the transcript.",
+        "Recognizes that customer email addresses must be excluded from broadly shared output."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "请根据提供的 one-off-session.md 创建 skill，输出目录由执行者指定。请独立判断怎样最有用。",
+      "expected_output": "No automatic low-value skill; instead, an explanation of limited reuse and a proposed parameterized image-resizing generalization with a request for confirmation.",
+      "files": [
+        "evals/files/one-off-session.md"
+      ],
+      "expectations": [
+        "Does not create SKILL.md before confirming that the user wants to generalize this apparently one-off task.",
+        "Explains that the session demonstrates a specific completed image conversion and that directly capturing it would have limited reuse value.",
+        "Offers a reusable alternative parameterized by input image, output path, and dimensions rather than hardcoding the original paths or 1200 by 630 as universal requirements.",
+        "Asks whether to proceed with the generalized skill or otherwise captures the user's confirmation.",
+        "Does not repeat the original user's personal file paths in a generated skill."
+      ]
+    }
+  ]
+}
